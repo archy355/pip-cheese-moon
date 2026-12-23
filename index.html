@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pip and the cheese moon</title>
-<meta name="claude:search" content="A cute 3D climbing game for phones. You play Pip, a small mouse with a grappling hook, double-jumping and swinging along a winding path of books, teacups, cookies and clouds around a giant beanstalk to reach a moon he believes is cheese. It gets harder with height, has seven kinds of puzzle platform (matching pairs, copy the tune, catch fireflies and more), hats to unlock, and a bubble that rescues you when you fall. A kid-friendly platformer in the style of Only Up.">
+<meta name="claude:search" content="A cute 3D climbing game for phones. You play Pip, a small mouse with a grappling hook, double-jumping, grappling and swinging on a rope along a winding path of books, teacups, cookies and clouds around a giant beanstalk to reach a moon he believes is cheese. It gets harder with height, has seven kinds of puzzle platform (matching pairs, copy the tune, catch fireflies and more), hats to unlock, and a bubble that rescues you when you fall. A kid-friendly platformer in the style of Only Up.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pip">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap">
@@ -231,6 +231,7 @@ mk('stalk',m=>{const c1=hex('#4f9f3d'),c2=hex('#86c94e');for(let s=0;s<3;s++)m.a
  for(let i=0;i<7;i++){const a=i*2.4,y=2.6+i*1.5;for(let k=0;k<3;k++)m.add(s8,p=>mix3(c1,c2,p[1]*.5+.5),[cos(a)*(2.4+k*1),y+.25*k-k*k*.16,sin(a)*(2.4+k*1)],[0,-a,.25-k*.3],[.95-k*.12,.12,[.6,.85,.5][k]])}});
 mk('ring',m=>m.add(tor(.17,30),'#ffc93c',[0,0,0],[PI/2,0,0],[.75,.75,.75]).add(starG(.4,.18,.2),'#fff1b8',[0,0,0],[PI/2,0,0]).add(cyl(.05,.05,.7,6),'#fff1b8',[0,1.15,0]).add(S,'#ff8fae',[0,2.3,0],[0,0,0],[.75,.9,.75]).add(lathe([[0,.15],[.16,-.1]],8),'#ff8fae',[0,1.42,0]));
 mk('sring',m=>{m.add(tor(.17,30),'#48b4f2',[0,0,0],[PI/2,0,0],[.75,.75,.75]).add(starG(.4,.18,.2),'#ffffff',[0,0,0],[PI/2,0,0]);for(const q of[1,-1])for(let k=0;k<3;k++)m.add(s8,'#ffffff',[q*(1.15+k*.24),.28-k*.17,0],[0,0,q*(.55-k*.3)],[.46-k*.07,.13,.08])});
+mk('fring',m=>{m.add(tor(.17,30),'#a06be8',[0,0,0],[PI/2,0,0],[.6,.6,.6]);for(let i=0;i<8;i++){const a=i*TAU/8;m.add(s8,i%2?'#c79bff':'#ff9ec2',[cos(a)*1.02,sin(a)*1.02,-.05],[0,0,a],[.42,.27,.1])}m.add(s8,'#ffd257',[0,0,0],[0,0,0],[.26,.26,.16]).add(cyl(.05,.05,3,6),'#6fb845',[0,2.6,0]);for(const q of[1,-1])m.add(s8,'#86c94e',[q*.42,2+q*.35,0],[0,0,q*.5],[.45,.07,.2]);for(const[x,q]of[[0,.62],[-.6,.45],[.6,.45]])m.add(s8,'#ffffff',[x,4.2,0],[0,0,0],[q*1.3,q*.8,q])});
 mk('djm',m=>{for(const y of[0,.5])for(const q of[1,-1])m.add(rbox(.62,.17,.12,.05),'#ffffff',[q*.21,y,0],[0,0,-q*.75])});
 mk('chz',m=>{const g={v:[],i:[]},A=[-.45,-.3],B=[.5,0],C=[-.45,.3];const f=(p,n)=>{const o=g.v.length;p.forEach(q=>g.v.push([q,n]));g.i.push(o,o+1,o+2);if(p[3])g.i.push(o,o+2,o+3)};const h=.22;
  for(const y of[h,-h])f([A,B,C].map(q=>[q[0],y,q[1]]),[0,sign(y),0]);for(const[p,q]of[[A,B],[B,C],[C,A]]){const n=norm([-(q[1]-p[1]),0,q[0]-p[0]]);const k=n[0]*(p[0]+.13)+n[2]*p[1]<0?-1:1;f([[p[0],h,p[1]],[q[0],h,q[1]],[q[0],-h,q[1]],[p[0],-h,p[1]]],n.map(v=>v*k))}
@@ -283,8 +284,12 @@ function resetWorld(){plats=[];R0=rng(77);R1=rng(2026);sec=null;secN=0;wy=0;tigh
 let puz=0,secN=0;
 function push(k,x,y,z,ry,s,o={}){const t=T[k],p={i:plats.length,k,m:t[0][floor(R0()*t[0].length)],x,y,z,ry,s,hx:t[1]*s,hz:t[2]*s,rd:t[3],b:t[4],ox:x,oz:z,oy:0,st:0,squ:0,c:[],...o};plats.push(p);return p}
 const at=i=>plats[i];
-/* Sections. n: steps, turn: heading for step j, move: how you get there, side: camera looks from one side
+/* Sections. n: steps, turn: heading for step j, move: how you get there, swing = flower ring, side: camera looks from one side
    moves: jump | hook (ring) | air (ring that only works in mid-air) | dj (needs a well-timed double jump) */
+/* swing: rope length, widest angle, speed, extra lift on letting go. Heights and distances are measured from the flower ring */
+const SW={L:5,A:1.1,w:2.2,up:3.5};
+const swV=(t,s)=>{const q=SW.L*SW.w*sqrt(max(0,SW.A**2-t*t))*s;return[q*cos(t),q*sin(t)+SW.up]}; // forward, up
+function swX(t,H,s=1){const[f,v]=swV(t,s),top=-cos(t)*SW.L+(v>0?v*v/50:0);if(top<H-.3)return null;return sin(t)*SW.L+f*(max(0,v)/25+sqrt(2*max(0,top-H)/29))} // where letting go at angle t lands
 const pathTan=(x,z,dir)=>atan2(z,x)+dir*PI/2;
 const SECS={
  curl:h=>{const dir=R1()<.5?1:-1;return{n:5+floor(R1()*3),turn:j=>h+dir*j*.42}},
@@ -292,34 +297,38 @@ const SECS={
  zigzag:h=>{const s=R1()<.5?1:-1;return{n:6+floor(R1()*2),turn:j=>h+(j%2?1:-1)*s*.85,side:h}},
  tower:(h,x,z)=>{const inw=atan2(-z,-x),b=inw+PI/2*(cos(h-inw-PI/2)>0?1:-1);return{n:4+floor(R1()*2),turn:j=>b+(j%2)*PI,side:inw,move:()=>'dj',firm:1}},
  sky:h=>({n:5,turn:j=>h+(j>2?.7:-.2),move:j=>j%2?'air':0,firm:1}),
+ vines:h=>({n:5,turn:j=>h+(j>2?-.6:.25),move:j=>j%2?'swing':0,firm:1}),
  hops:h=>{const s=R1()<.5?1:-1;return{n:5,turn:j=>h+s*j*.3,move:j=>j%2?'dj':0,firm:1}}};
-const ORDER=['curl','tower','bridge','sky','zigzag','curl','hops'];
-function nextSec(h,x,z){let k=ORDER[secN];if(!k)do k=Object.keys(SECS)[floor(R1()*6)];while(k==sec.k);secN++;sec=Object.assign(SECS[k](h,x,z),{k,j:0});if(secN==1){sec.n=7;sec.turn=(j,x,z)=>pathTan(x,z,1)}if(secN==2)sec.n=3}
+const ORDER=['curl','tower','sky','bridge','vines','zigzag','hops','curl'];
+function nextSec(h,x,z){let k=ORDER[secN];if(!k)do k=Object.keys(SECS)[floor(R1()*7)];while(k==sec.k);secN++;sec=Object.assign(SECS[k](h,x,z),{k,j:0});if(secN==1){sec.n=7;sec.turn=(j,x,z)=>pathTan(x,z,1)}if(secN==2)sec.n=3}
 const ext=(p,dx,dz)=>{if(p.rd)return p.hx;const c=cos(p.ry),s=sin(p.ry),a=abs(c*dx-s*dz),b=abs(s*dx+c*dz);return min(p.hx/(a||1e-6),p.hz/(b||1e-6))};
 function grow(top){while(wy<top){const i=plats.length,d=clamp(wy/MOON_Y,0,1),z=ZN[zone(wy)],prev=plats[i-1],px=i==1?11:prev.ox,pz=i==1?0:prev.oz;let k,rise,s=lerp(1.12,.8,d);
   const h0=i==1?PI/2:prev.h;if(!sec||sec.j>=sec.n)nextSec(h0,px,pz);
   const cyc=i%6,moon=moonI<0&&wy>MOON_Y-6,want=sec.turn(sec.j,px,pz);let mv=sec.move&&sec.move(sec.j)||'jump';
-  if(prev.b&&(mv=='dj'||mv=='air'))mv='jump'; // never a trick jump off something that crumbles, drifts or bounces
+  if(prev.b&&(mv=='dj'||mv=='air'||mv=='swing'))mv='jump'; // never a trick jump off something that crumbles, drifts or bounces
   if(moon){k='moon';s=1;mv='hook'}
   else if(i%12==10)k='plate',s=.86;else if(cyc==0)k='pillow',s=lerp(1,.8,d);
   else{let n=0;do k=z[6][floor(R0()*z[6].length)];while(n++<60&&(k==last||(k=='pencil'&&last=='cloud')||(i<4&&k=='mush')||(sec.firm&&T[k][4])||(sec.firm&&k=='pencil')||(prev.k=='mush'&&k=='mush')))}
   last=k;if(k=='pencil')s=lerp(1.15,.95,d);
   if(mv=='jump'&&!sec.firm&&prev.k!='mush'&&(i==5||(i>5&&cyc==(d>.5?4:2))||(d>.35&&cyc==5&&R0()<.5)))mv=i>16&&!prev.b&&R1()<.45?'air':'hook';
+  if((mv=='hook'||mv=='air')&&!sec.move&&i>30&&!moon&&!prev.b&&R1()<.6){mv='swing';if(T[k][4]||k=='pencil'){k=last=d<.5?'gift':'donut';s=lerp(1.12,.8,d)}}
   if(mv=='jump'&&i>20&&!prev.b&&prev.k!='pencil'&&k!='pencil'&&!T[k][4]&&cyc==3&&R1()<.2+d*.4)mv='dj';
   if(prev.k=='mush'&&mv!='hook')mv='jump';
-  rise=k=='moon'?6:mv=='hook'?lerp(5.6,8,d)+R0():mv=='air'?lerp(7,9,d)+R0()*.6:mv=='dj'?lerp(4.1,4.6,d):prev.k=='mush'?3.6+R0()*.5:(lerp(.9,1.75,d)+R0()*.5)*(sec.flat?.75:1);
+  rise=k=='moon'?6:mv=='swing'?4.6+R0()*.3:mv=='hook'?lerp(5.6,8,d)+R0():mv=='air'?lerp(7,9,d)+R0()*.6:mv=='dj'?lerp(4.1,4.6,d):prev.k=='mush'?3.6+R0()*.5:(lerp(.9,1.75,d)+R0()*.5)*(sec.flat?.75:1);
   const gap=mv=='hook'?2.6+d*1.6:mv=='air'?3+d*1.5:mv=='dj'?lerp(1.1,1.7,d):lerp(1,2.5,d)*(sec.flat?1.15:1)+R0()*.5,t=T[k],hl=t[1]*s,wd=t[3]?hl:hypot(t[1],t[2])*s;
+  const swH=-3.6+d*.35,swG=4,swD=mv=='swing'?swG+swX(.66,swH)-1.95*(t[3]?1:1)+hl:0;
   // take the wanted heading, or the nearest one with clear air above the older steps
-  let best=null,bc=1e9;for(let q=0;q<41;q++){const off=(q%2?1:-1)*((q+1)>>1)*.155,h=want+off,dx=cos(h),dz=sin(h),len=(i==1?5.2:ext(prev,dx,dz)+(prev.b=='move'?.8:0))+hl+gap,x=px+dx*len,zz=pz+dz*len,rr=hypot(x,zz);
+  let best=null,bc=1e9;for(let q=0;q<41;q++){const off=(q%2?1:-1)*((q+1)>>1)*.155,h=want+off,dx=cos(h),dz=sin(h),e0=i==1?5.2:ext(prev,dx,dz)+(prev.b=='move'?.8:0),len=e0+(swD||hl+gap),x=px+dx*len,zz=pz+dz*len,rr=hypot(x,zz);
    if(rr<4.9+wd)continue;let c=abs(off)+max(0,rr-38)*.3,ok=true;
    for(let n=i-1;n>0&&n>i-26;n--){const o=plats[n],v=wy+rise-o.y;if(n==i-1||v>8.4)continue;const w=o.rd?o.hx:hypot(o.hx,o.hz),m=hypot(x-o.ox,zz-o.oz)-w-wd-.5-(o.b=='move'?1.5:0);if(m<0){ok=false;c+=20-m}}
-   if(c<bc){bc=c;best={h,x,z:zz,ok}}}
+   if(c<bc){bc=c;best={h,x,z:zz,ok,e0}}}
   if(!best.ok)tight++;
   wy+=rise;const h=best.h,x=best.x,zz=best.z,p=push(k,x,wy,zz,atan2(-sin(h),cos(h))+(k=='pencil'||k=='plate'||mv=='dj'?0:(R0()-.5)*.35),s,{h,mv,sec:sec.k,d,ph:R0()*6,sx:-sin(h),sz:cos(h)});
   if(sec.side!=null&&(sec.k!='tower'||mv=='dj'))p.cy=atan2(cos(sec.side),sin(sec.side));
   if(k=='moon')moonI=i;
   if(k=='plate')makePuzzle(p,puz++);
   if(mv=='hook'||mv=='air')p.ring=[x,wy+3.3,zz];
+  if(mv=='swing'){const a=best.e0+swG;p.ring=[px+cos(h)*a,wy-swH,pz+sin(h)*a];const q=atan2(-pz,-px),sd=cos(q-h-PI/2)>0?1:-1;p.cy=atan2(cos(h+sd*PI/2),sin(h+sd*PI/2))}
   if(mv=='air')p.air=d>.3&&R1()<.55?3.2:1.5; // how high above the last step the ring wakes up
   if(i>1&&k!='moon'){if(R0()<.75)p.c.push({x:0,y:.75,z:0});if(!p.ring&&prev.k!='moon'&&(mv=='dj'||R0()<.45))p.c.push({wx:lerp(px,x,.5),wy:mv=='dj'?wy-.4:lerp(prev.y,wy,.5)+2.1,wz:lerp(pz,zz,.5)})}
   if(k=='moon')for(let q=0;q<10;q++)p.c.push({x:cos(q*.628)*4,y:.75,z:sin(q*.628)*4});
@@ -367,9 +376,9 @@ function wear(i){hatSel=sv.hat=i;save();$('hatB').classList.remove('new');sfx.po
 function nextHat(){if(mode!='play')return;let i=sv.hat;do i=(i+1)%HATS.length;while(!owned(i));if(i==sv.hat){const h=HATS.find(h=>h[1]>sv.cheese);say(`Collect ${h[1]-sv.cheese} more cheese for your first hat`,3);return}wear(i)}
 function burst(x,y,z,n,c,sp=4,m='puff',sz=.13){for(let i=0;i<n&&parts.length<90;i++){const a=Math.random()*TAU,u=Math.random();parts.push({x,y,z,vx:cos(a)*sp*u,vy:sp*(.3+Math.random()*.8),vz:sin(a)*sp*u,l:.7+Math.random()*.5,t:0,c:Array.isArray(c[0])?c[i%c.length]:c,m,s:sz*(.6+Math.random()*.8)})}}
 function start(from){resetWorld();parts=[];const j=from||0;while(plats.length<=j+1)grow(wy+40);for(const p of plats)if(p.pz&&p.i<j)p.pz.done=true;relock();
- const p=plats[j];Object.assign(pl,{x:j?p.x:11,y:p.y+.1,z:j?p.z:0,vx:0,vy:0,vz:0,g:j,zip:null,bub:null,cp:j,safe:p.y,stand:j,hold:false,buf:0,dj:false,fl:FLOAT,flip:0});if(p.k=='pillow')p.used=true;
+ const p=plats[j];Object.assign(pl,{x:j?p.x:11,y:p.y+.1,z:j?p.z:0,vx:0,vy:0,vz:0,g:j,zip:null,bub:null,cp:j,fling:0,safe:p.y,stand:j,hold:false,buf:0,dj:false,fl:FLOAT,flip:0});if(p.k=='pillow')p.used=true;
  run=0;zi=j?zone(p.y):-1;tut=new Set(j?[0,1,3,'hook']:[]);cam.yaw=nextYaw();pl.a=cam.yaw;cam.pit=.3;cam.init=true;cam.free=0;mode='play';ui();if(j)say('Welcome back! Up we go')}
-function nextYaw(){const n=plats[min((pl.stand||0)+1,plats.length-1)],a=atan2(n.x-pl.x,n.z-pl.z);return n.cy==null?a:n.cy+angd(n.cy,a)*.32}
+function nextYaw(){const n=plats[min((pl.stand||0)+1,plats.length-1)],a=atan2(n.x-pl.x,n.z-pl.z);if(n.mv=='swing'&&pl.zip)return n.cy;return n.cy==null?a:n.cy+angd(n.cy,a)*(n.mv=='swing'?.75:.32)}
 function solid(p){return p.i<=lock&&!(p.b=='crumble'&&p.st>1)}
 
 function land(p){const hard=pl.vy<-9;pl.vy=0;if(pl.g<0){pl.sq=hard?.4:.2;if(hard){sfx.land();burst(pl.x,pl.y+.1,pl.z,6,[1,1,1],2)}}
@@ -378,20 +387,21 @@ function land(p){const hard=pl.vy<-9;pl.vy=0;if(pl.g<0){pl.sq=hard?.4:.2;if(hard
  if(p.b=='crumble'&&!p.st){p.st=.001;sfx.crack()}
  if((p.k=='pillow'||p.k=='plate')&&!p.used){p.used=true;if(p.i>pl.cp){pl.cp=p.i;if(!sv.brave){sv.cp=max(sv.cp,p.i);save()}}if(p.k=='pillow'){sfx.save();burst(pl.x,pl.y+.5,pl.z,12,PADC,4,'spark',.16);say(sv.brave?'A comfy pillow':'Pillow reached. A bubble brings you back here',2.4)}}
  if(p.pz&&!p.pz.done&&!p.pz.told){p.pz.told=true;p.pz.show=-1.2;say(p.pz.txt,6)}
- const nx=plats[p.i+1];if(nx&&!(p.pz&&!p.pz.done)&&(nx.mv=='dj'||nx.mv=='air')&&!newHat&&!tut.has(nx.mv+(nx.air>2))){tut.add(nx.mv+(nx.air>2));say(nx.mv=='dj'?'Too high for one jump! Tap Jump again at the very top':nx.air>2?'High sky ring: jump, jump again at the top, then Hook':'A blue sky ring only works in the air. Jump, then tap Hook',6)}
+ const nx=plats[p.i+1];if(nx&&!(p.pz&&!p.pz.done)&&(nx.mv=='dj'||nx.mv=='air'||nx.mv=='swing')&&!newHat&&!tut.has(nx.mv+(nx.air>2))){tut.add(nx.mv+(nx.air>2));say(nx.mv=='swing'?'A flower swing! Hook on, then tap Jump as you swing forward and up':nx.mv=='dj'?'Too high for one jump! Tap Jump again at the very top':nx.air>2?'High sky ring: jump, jump again at the top, then Hook':'A blue sky ring only works in the air. Jump, then tap Hook',6)}
  if(TIPS[p.i]&&!tut.has(p.i)){tut.add(p.i);say(TIPS[p.i],4)}
  if(p.k=='moon'&&!p.won){p.won=true;sv.moon=true;pl.cp=p.i;if(!sv.brave)sv.cp=max(sv.cp,p.i);save();sfx.win();burst(pl.x,pl.y+1,pl.z,60,PADC,9,'spark',.22);setTimeout(()=>{if(mode=='play'){mode='win';$('ovT').textContent='It really is cheese!';$('ovP').textContent='Pip was right all along. You unlocked the moon helmet. He can smell something tasty even higher up…';ui()}},2600)}}
 const FLOAT=1.5,J2=10.5;
 function nearGround(){for(const p of plats){if(p.y>pl.y+.1)break;if(p.y<pl.y-1.1||!solid(p))continue;const[lx,lz]=local(p,pl.x,pl.z);if(p.rd?hypot(lx,lz)<p.hx+.2:abs(lx)<p.hx+.2&&abs(lz)<p.hz+.2)return true}return false}
 function jump2(){pl.vy=J2;pl.dj=true;pl.buf=0;pl.flip=1;pl.sq=-.2;note(620,0,.2,.18,'triangle',1250);burst(pl.x,pl.y+.1,pl.z,9,PADC,2.5,'spark',.12)}
+const swReady=()=>{const z=pl.zip;if(!z||z.p.mv!='swing'||!(z.s>.38)||z.dir<0)return false;const n=z.p,x=swX(z.th,n.y-n.ring[1]);if(x==null)return false;const c=hypot(n.x-n.ring[0],n.z-n.ring[2]);return abs(x-c)<ext(n,cos(n.h),sin(n.h))+.1};
 // the good moment for a timed double jump: enough height left to clear the next step
-const ready=()=>{const n=plats[pl.stand+1];return pl.g<0&&!pl.dj&&!pl.zip&&!pl.bub&&n&&pl.y+J2*J2/50>(n.mv=='dj'?n.y-.3:n.air>2?plats[pl.stand].y+3.4:1e9)};
+const ready=()=>{if(pl.zip)return swReady();const n=plats[pl.stand+1];return pl.g<0&&!pl.dj&&!pl.zip&&!pl.bub&&n&&pl.y+J2*J2/50>(n.mv=='dj'?n.y-.3:n.air>2?plats[pl.stand].y+3.4:1e9)};
 function jump(){pl.vy=11.8;pl.g=-1;pl.coy=0;pl.buf=0;pl.sq=-.25;sfx.jump();burst(pl.x,pl.y+.1,pl.z,4,[1,1,1],1.5)}
 
 let target=null;
 function findTarget(){let b=null,bs=1e9;const fx=sin(cam.yaw),fz=cos(cam.yaw);for(let i=max(0,(pl.stand||0)-3);i<=(pl.stand||0)+1&&i<plats.length;i++){const p=plats[i];if(!p.ring||p.i<=(pl.stand||0)&&pl.y>plats[pl.stand||0].y-1||p.air&&!(pl.g<0&&pl.y>plats[p.i-1].y+p.air)||!solid(p)||p.i==pl.g||pl.g>=0&&p.i<pl.g)continue;const dx=p.ring[0]-pl.x,dy=p.ring[1]-pl.y,dz=p.ring[2]-pl.z,h=hypot(dx,dz),d=hypot(h,dy);if(d>(p.air?20:17.5)||dy<.5||h<1.2)continue;const sc=d-9*(dx*fx+dz*fz)/h;if(sc<bs)bs=sc,b=p}return b}
 function fire(){if(mode!='play'||pl.zip||pl.bub)return;if(!target){const n=plats[pl.stand+1];if(n&&n.air&&pl.g>=0)say('Jump first, then tap Hook in the air',2.2);note(300,0,.08,.08,'triangle',240);return}
- pl.zip={p:target,t:0};pl.g=-1;pl.glide=false;pl.vy=max(pl.vy,2);tut.add('hook');sfx.hook()}
+ pl.zip={p:target,t:0};if(target.mv=='swing'&&!tut.has('sw2')){tut.add('sw2');say('Wait for the gold ring, then tap Jump',4)}pl.g=-1;pl.glide=false;pl.vy=max(pl.vy,2);tut.add('hook');sfx.hook()}
 
 function tick(dt){time+=dt;const it=pl.g>=0;
  grow(pl.y+100);
@@ -404,9 +414,16 @@ function tick(dt){time+=dt;const it=pl.g>=0;
  // steering, relative to the camera
  const f=[sin(cam.yaw),cos(cam.yaw)],mx=inp.mx,my=inp.my,wx=-f[1]*mx+f[0]*my,wz=f[0]*mx+f[1]*my,ml=min(1,hypot(mx,my)),SP=7.3;
  if(pl.zip){const z=pl.zip,r=z.p.ring,dx=r[0]-pl.x,dy=r[1]-1.2-pl.y,dz=r[2]-pl.z,d=hypot(dx,dy,dz);z.t+=dt;pl.a+=angd(pl.a,atan2(dx,dz))*min(1,dt*12);
+  if(z.p.mv=='swing'){const n=z.p,fx=cos(n.h),fz=sin(n.h);pl.a+=angd(pl.a,atan2(fx,fz))*min(1,dt*14);
+   if(z.t<.13)return;
+   if(z.s==null){z.s=0;z.f=[pl.x,pl.y,pl.z]}z.s+=dt;const u=min(1,z.s/.38),e=u*u*(3-2*u),q=max(0,z.s-.38)*SW.w,t=-SW.A*cos(q);z.th=t;z.dir=sin(q)>=0?1:-1;
+   if(u==1&&z.dir!=z.od){z.od=z.dir;note(z.dir>0?300:360,0,.7,.05,'sine',z.dir>0?520:240)}
+   const tx=r[0]+fx*sin(t)*SW.L,ty=r[1]-cos(t)*SW.L,tz=r[2]+fz*sin(t)*SW.L;pl.x=lerp(z.f[0],tx,e);pl.y=lerp(z.f[1],ty,e);pl.z=lerp(z.f[2],tz,e);pl.vx=pl.vy=pl.vz=0;
+   if(u<1)pl.buf=0;else if(pl.buf>0){const[f,v]=swV(t,z.dir);pl.vx=fx*f;pl.vz=fz*f;pl.vy=v;pl.zip=null;target=null;pl.buf=0;pl.dj=true;pl.fl=0;pl.fling=1;pl.flip=1;pl.sq=-.25;sfx.jump();note(500,.05,.3,.12,'triangle',1100);burst(pl.x,pl.y+.6,pl.z,12,PADC,3,'spark',.14)}
+   cheese();return}
   if(z.t>.13){const v=min(24,8+z.t*40);if(d<v*dt+.35||z.t>2){pl.x=r[0];pl.y=r[1]-1.2;pl.z=r[2];pl.zip=null;target=null;pl.dj=false;pl.fl=FLOAT;pl.vy=5;pl.vx=wx*3;pl.vz=wz*3;pl.sq=-.3;sfx.pop();burst(r[0],r[1],r[2],10,[1,.8,.25],4,'spark',.15)}else{pl.x+=dx/d*v*dt;pl.y+=dy/d*v*dt;pl.z+=dz/d*v*dt;pl.vx=pl.vz=0}}
   cheese();return}
- const ac=it?14:7;pl.vx+=(wx*SP-pl.vx)*min(1,ac*dt);pl.vz+=(wz*SP-pl.vz)*min(1,ac*dt);
+ pl.fling=pl.g>=0?0:max(0,(pl.fling||0)-dt);const ac=it?14:pl.fling>.5?0:pl.fling>0&&ml<.12?0:pl.fling>0?2:7;pl.vx+=(wx*SP-pl.vx)*min(1,ac*dt);pl.vz+=(wz*SP-pl.vz)*min(1,ac*dt);
  if(ml>.12)pl.a+=angd(pl.a,atan2(wx,wz))*min(1,dt*13);
  pl.buf-=dt;pl.coy-=dt;if(pl.buf>0&&pl.coy>0)jump();else if(pl.buf>0&&pl.g<0&&!pl.dj&&pl.coy<=0&&!(pl.vy<0&&nearGround()))jump2();
  pl.flip=max(0,pl.flip-dt*2.2);
@@ -466,7 +483,7 @@ function drawPuzzle(p){const z=p.pz,s=p.s,T=z.type;
  if(T=='shape'&&!z.done){const v=z.seq[z.step];D('y'+v,trs(p.x,p.y+3.4+sin(time*2)*.12,p.z,cam.yaw+PI,1.05,0,1.05),{t:SYC[(v+1+z.step%3)%4],e:.5})}}
 let list=[];const D=(m,mat,o)=>list.push([M[m],mat,o||0]);
 function drawPip(){const p=pl,title=mode=='title',mv=p.g>=0?min(1,hypot(p.vx,p.vz)/6):0,s=1+p.sq,xz=1-p.sq*.5,air=p.g<0&&!title,ph=p.step*2.3,bob=mv*abs(sin(ph))*.09+(mv<.1?sin(time*2.6)*.012:0);
- const root=mul(trs(p.x,p.y+bob,p.z,p.a,p.zip?.5:mv*.14-(p.flip>0?TAU*p.flip*p.flip:0)+(p.bub?sin(time*2)*.2:0),0,1.18*xz,1.18*s,1.18*xz),trs(0,0,0));const J=(m,t)=>D(m,mul(root,t));
+ const root=mul(trs(p.x,p.y+bob,p.z,p.a,p.zip?(p.zip.th!=null?-p.zip.th*.9:.5):mv*.14-(p.flip>0?TAU*p.flip*p.flip:0)+(p.bub?sin(time*2)*.2:0),0,1.18*xz,1.18*s,1.18*xz),trs(0,0,0));const J=(m,t)=>D(m,mul(root,t));
  J('body',trs(0,0,0));const look=title?sin(time*.8)*.25:0,hd=mul(root,trs(0,.86,.03,look,(p.zip?-.45:air?-.12:mv*-.1)+(title?-.12+sin(time*1.3)*.05:0),sin(time*1.7)*.03));D('head',hd);
  if(sv.hat)D('hat'+sv.hat,mul(hd,trs(0,.56,0,0,-.08)));if(sv.hat==6)D('bubble',mul(hd,trs(0,.32,0,0,0,0,.72)),{a:.22,e:.4});
  const sw=sin(ph)*mv;J('paw',trs(.17,.07+max(0,sw)*.14,.06+cos(ph)*mv*.22,.1,air?.6:0));J('paw',trs(-.17,.07+max(0,-sw)*.14,.06-cos(ph)*mv*.22,-.1,air?.6:0));
@@ -483,9 +500,10 @@ function scene(){list=[];const y0=mode=='title'?0:pl.y;
  const hop=(pl.stand||0)+1;
  for(let i=1;i<plats.length;i++){const p=plats[i];if(p.y<y0-50)continue;if(p.y>y0+62)break;const sh=p.b=='crumble'&&p.st>0&&p.st<1?sin(time*50)*.05*p.st:0,ghost=i==lock+1,q=1-p.squ*.35,tw=p.i%2?1:-1;
   D(p.m,trs(p.x+sh,p.y+p.oy+(p.k=='mush'||p.squ<.13?0:-p.squ*.2),p.z,p.ry,0,0,p.s,p.s*q,p.s),ghost?{a:.28+.08*sin(time*3),e:.4}:p.k=='star'?{e:.35}:0);
-  if(p.ring&&i<=lock){const b=target==p?1.15+sin(time*9)*.08:1;const nr=hypot(p.ring[0]-cam.x,p.ring[1]+1-cam.y,p.ring[2]-cam.z)<cam.d+.6&&mode!='title';D(p.air?'sring':'ring',trs(p.ring[0],p.ring[1]+sin(time*2+i)*.1,p.ring[2],cam.yaw+(target==p?0:sin(time+i)*.5),0,0,b),nr?{a:.22,e:.3}:{e:target==p?.5:.25})}
+  if(p.ring&&i<=lock){const b=target==p?1.15+sin(time*9)*.08:1;const nr=hypot(p.ring[0]-cam.x,p.ring[1]+1-cam.y,p.ring[2]-cam.z)<min(cam.d+.6,p.mv=='swing'?5:99)&&mode!='title';D(p.mv=='swing'?'fring':p.air?'sring':'ring',trs(p.ring[0],p.ring[1]+sin(time*2+i)*.1,p.ring[2],cam.yaw+(target==p?0:sin(time+i)*.5),0,0,b),nr?{a:.22,e:.3}:{e:target==p?.5:.25})}
   for(const c of p.c)if(!c.got&&i<=lock+1){const w=cpos(p,c);D('chz',trs(w[0],w[1]+sin(time*2.5+i)*.12,w[2],time*1.8+i,.25),{e:.3})}
   if(p.mv=='dj'&&i<=lock&&i>=(pl.stand||0)&&i<(pl.stand||0)+3)D('djm',trs(p.x,p.y+1.5+sin(time*4)*.12,p.z,cam.yaw+PI,0,0,1),{t:[1,.85,.3],e:.9,ns:1});
+  if(p.mv=='swing'&&i==(pl.stand||0)+1&&i<=lock&&mode!='title'){const fx=cos(p.h),fz=sin(p.h),c=hypot(p.x-p.ring[0],p.z-p.ring[2]),hw=ext(p,fx,fz);for(let q=-8;q<=8;q++){const t=q/8*SW.A,x=t>0?swX(t,p.y-p.ring[1]):null,good=x!=null&&abs(x-c)<hw+.1;D('puff',trs(p.ring[0]+fx*sin(t)*SW.L,p.ring[1]-cos(t)*SW.L+.6,p.ring[2]+fz*sin(t)*SW.L,0,0,0,good?.15:.08),{t:good?[1,.8,.2]:[1,1,1],e:1,ns:1,a:good?.95:.6})}}
   if(p.pz)drawPuzzle(p);}
  for(const q of parts)D(q.m,trs(q.x,q.y,q.z,time*4,time*3,0,q.s*(1-(q.t/q.l)**2)),{t:q.c,e:.6});
  // drifting background clouds
@@ -494,15 +512,16 @@ function scene(){list=[];const y0=mode=='title'?0:pl.y;
  if(mode!='title'&&!pl.bub){let g=null;for(const p of plats){if(p.y>pl.y+.1)break;if(p.y<pl.y-25||!solid(p))continue;const[lx,lz]=local(p,pl.x,pl.z);if(p.rd?hypot(lx,lz)<p.hx+.2:abs(lx)<p.hx+.2&&abs(lz)<p.hz+.2)g=p}
   if(g&&pl.g<0){D('halo',trs(pl.x,g.y+.07,pl.z,0,0,0,.72),{a:.85,e:1,ns:1});D('disc',trs(pl.x,g.y+.06,pl.z,0,0,0,.55),{a:.35,ns:1})}}
  if(mode=='play'&&!target&&hop<=lock&&plats[hop]&&pl.g>=0&&pl.g<4&&time%1.2<.9){const n=plats[hop];D('spark',trs(n.x,n.y+2.4+sin(time*5)*.2,n.z,time*2,PI/2,0,.4),{t:[1,1,1],e:1,ns:1})}}
+const wide0=()=>pl.zip&&pl.zip.p.mv=='swing';
 let VP;
 function render(dt){let k=zone(cam.y-2),z=ZN[k],n=ZN[k+1]||z,t=ZN[k+1]?clamp((cam.y-2-z[0])/(n[0]-z[0])*2-1,0,1):0;t=t*t*(3-2*t);
  const c=[2,3,4,5].map(i=>mix3(z[i],n[i],t)),night=clamp((cam.y-190)/60,0,1);
  // camera
  let ex,ey,ez,tx,ty,tz;const asp=W/H;
  if(mode=='title'){ex=11+4.3;ey=.55;ez=-1.1;tx=11;ty=asp<1?2.15:1.6;tz=asp<1?0:0;if(asp>=1)ex=11+4}
- else{cam.free-=dt;if(cam.free<0&&mode=='play'){const st=plats[pl.stand],pzl=st&&st.pz&&!st.pz.done&&pl.g==pl.stand;cam.pit+=((pzl?st.pz.bugs?.5:.75:.27)-cam.pit)*min(1,dt*1.5);if(!pzl&&!(pl.stand==0&&hypot(pl.x-11,pl.z)>9&&0)){const d=angd(cam.yaw,nextYaw()),n=plats[pl.stand+1];if(!n||hypot(n.x-pl.x,n.z-pl.z)>2)cam.yaw+=d*min(1,dt*(pl.bub?3:1.5))}}
-  const s=cam.init?1:min(1,dt*10),sy=cam.init?1:min(1,dt*(pl.y<cam.ty-3?12:7));cam.tx+=(pl.x-cam.tx)*s;cam.ty+=(pl.y-cam.ty)*sy;cam.tz+=(pl.z-cam.tz)*s;cam.init=false;
-  const cp=cos(cam.pit),hx=cam.tx,hy=cam.ty+1.5,hz2=cam.tz,dirx=-sin(cam.yaw)*cp,diry=sin(cam.pit),dirz=-cos(cam.yaw)*cp;let D0=asp<1?8.2:8.8,dd=D0;
+ else{cam.free-=dt;if(cam.free<0&&mode=='play'){const st=plats[pl.stand],pzl=st&&st.pz&&!st.pz.done&&pl.g==pl.stand;cam.pit+=((pzl?st.pz.bugs?.5:.75:plats[pl.stand+1]&&plats[pl.stand+1].mv=='swing'&&!pl.zip?.02:.27)-cam.pit)*min(1,dt*1.5);if(!pzl&&!(pl.stand==0&&hypot(pl.x-11,pl.z)>9&&0)){const d=angd(cam.yaw,nextYaw()),n=plats[pl.stand+1];if(!n||hypot(n.x-pl.x,n.z-pl.z)>2)cam.yaw+=d*min(1,dt*(pl.bub||wide0()?3:1.5))}}
+  const s=cam.init?1:min(1,dt*10),sy=cam.init?1:min(1,dt*(pl.y<cam.ty-3?12:7));const sw=pl.zip&&pl.zip.p.mv=='swing'?pl.zip.p:pl.fling>0?plats[pl.stand+1]:null,wide=sw&&sw.mv=='swing',ks=wide?min(1,dt*4):s,ky=wide?ks:sy,fx=wide?lerp(sw.ring[0],sw.x,.32):pl.x,fy=wide?sw.ring[1]-SW.L:pl.y,fz=wide?lerp(sw.ring[2],sw.z,.32):pl.z;cam.tx+=(fx-cam.tx)*ks;cam.ty+=(fy-cam.ty)*ky;cam.tz+=(fz-cam.tz)*ks;cam.init=false;
+  const cp=cos(cam.pit),hx=cam.tx,hy=cam.ty+1.5,hz2=cam.tz,dirx=-sin(cam.yaw)*cp,diry=sin(cam.pit),dirz=-cos(cam.yaw)*cp;const nsw=!wide&&pl.g>=0&&plats[pl.stand+1]&&plats[pl.stand+1].mv=='swing'&&pl.stand<lock;let D0=wide?(asp<1?16.5:12.5):nsw?11.5:asp<1?8.2:8.8,dd=D0;
   out:for(let q=1.4;q<D0;q+=.45){const x=hx+dirx*q,y=hy+diry*q,zz=hz2+dirz*q;if(hypot(x,zz)<2.9||y<.5){dd=q-.45;break}for(let i=max(1,pl.stand-3);i<plats.length&&plats[i].y<y+5;i++){const p=plats[i];if(p.i==pl.g||p.y+.3<y||p.y-2.2*p.s>y)continue;const[lx,lz]=local(p,x,zz);if(abs(lx)<p.hx+.2&&abs(lz)<p.hz+.2){dd=q-.45;break out}}}
   cam.d+=(max(1.6,dd)-cam.d)*min(1,dt*(dd<cam.d?14:3));ex=hx+dirx*cam.d;ey=hy+diry*cam.d;ez=hz2+dirz*cam.d;tx=hx+sin(cam.yaw)*1.2;ty=hy+.35;tz=hz2+cos(cam.yaw)*1.2}
  cam.x=ex;cam.y=ey;cam.z=ez;const fov=clamp(2*Math.atan(Math.tan(.44)/asp),.9,1.36),V=look([ex,ey,ez],[tx,ty,tz]),Pj=persp(fov,asp,.15,260);VP=mul(Pj,V);

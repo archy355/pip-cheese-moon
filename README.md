@@ -12,6 +12,7 @@ Open `index.html` in a phone or computer browser that supports WebGL 2. There is
 | Jump, hold to float | Jump button | Space |
 | Double jump | Tap Jump again in the air | Space again |
 | Grappling hook (blue rings only work in mid-air) | Hook button | E |
+| Swing (purple flowers) | Hook on, then tap Jump at the right moment | E, then Space |
 | Look around | Drag on the right | Drag with the mouse |
 | Pause | Pause button | Esc |
 
