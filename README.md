@@ -10,7 +10,8 @@ Open `index.html` in a phone or computer browser that supports WebGL 2. There is
 |---|---|---|
 | Move | Slide left thumb | WASD or arrow keys |
 | Jump, hold to float | Jump button | Space |
-| Grappling hook | Hook button | E |
+| Double jump | Tap Jump again in the air | Space again |
+| Grappling hook (blue rings only work in mid-air) | Hook button | E |
 | Look around | Drag on the right | Drag with the mouse |
 | Pause | Pause button | Esc |
 
@@ -21,3 +22,7 @@ In the repository, open Settings, then Pages. Choose "Deploy from a branch", pic
 ## The code
 
 Everything is in `index.html`: the 3D drawing, models, world, puzzles, sound and menus. The font loads from Google Fonts; without a connection the game uses the phone's own font.
+
+## Past builds
+
+Older versions are kept in [`builds`](builds).
